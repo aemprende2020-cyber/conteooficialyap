@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>SISTEMA DE CONTEO YAPACANI</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;600&family=DM+Mono:wght@400&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#1a2e14;--sf:#223a1a;--sf2:#2a4820;
+  --bd:#3d6b2e;--bg2:#5a8f44;
+  --ac:#8bc34a;--ac2:#7cb342;--acd:#2e4d18;
+  --fe:#22c55e;--fed:#16532d;
+  --to:#a78bfa;--tod:#3b2a6e;
+  --pa:#ef4444;--pad:#6b1f1f;
+  --mt:#f97316;--mtd:#6b2a0d;
+  --ng:#38bdf8;--ngd:#0c3a56;
+  --un:#eab308;--und:#5a4200;
+  --nu:#94a3b8;--nud:#1e2d3a;
+  --ed:#f59e0b;--edd:#4a3200;
+  --dl:#ef4444;--dld:#4a1010;
+  --tx:#e8f5e0;--mu:#9dbf82;
+  --r:10px;--rl:16px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:"DM Sans",sans-serif;color:var(--tx);min-height:100vh;overflow-x:hidden;background:#1a2e14;}
+::-webkit-scrollbar{width:6px;}::-webkit-scrollbar-track{background:#1a2e14;}::-webkit-scrollbar-thumb{background:#5a8f44;border-radius:3px;}
+#ls{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:100;background:#1a2e14;}
+.lc{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rl);padding:48px 44px;width:100%;max-width:440px;position:relative;animation:fadeUp .5s ease both;}
+.lc::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:70%;height:2px;background:linear-gradient(90deg,transparent,var(--ac),transparent);}
+.ll{font-family:"Bebas Neue",sans-serif;font-size:1.5rem;letter-spacing:3px;color:var(--ac);text-align:center;margin-bottom:2px;}
+.ly{font-family:"Bebas Neue",sans-serif;font-size:2.4rem;letter-spacing:5px;color:var(--tx);text-align:center;margin-bottom:4px;}
+.ls{text-align:center;color:var(--mu);font-size:.76rem;letter-spacing:2px;text-transform:uppercase;margin-bottom:32px;}
+.fi{margin-bottom:16px;}
+.fi label{display:block;font-size:.72rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--mu);margin-bottom:7px;}
+.fi input,.fi select{width:100%;background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);padding:11px 14px;color:var(--tx);font-family:"DM Mono",monospace;font-size:.88rem;outline:none;transition:border-color .2s;}
+.fi input:focus,.fi select:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(139,195,74,.18);}
+.fi select option{background:var(--sf2);color:var(--tx);}
+.bp{display:block;width:100%;padding:13px;margin-top:8px;border:none;border-radius:var(--r);background:linear-gradient(135deg,#8bc34a,#7cb342);color:#0a1f04;font-family:"DM Sans",sans-serif;font-weight:700;font-size:.9rem;cursor:pointer;letter-spacing:.5px;}
+.bp:hover{box-shadow:0 0 24px rgba(139,195,74,.4);}
+#le{color:#ef4444;font-size:.82rem;text-align:center;margin-top:12px;min-height:20px;}
+#app{display:none;}
+.tb{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:13px 32px;background:rgba(26,46,20,.97);border-bottom:1px solid var(--bd);}
+.tb-b{font-family:"Bebas Neue",sans-serif;font-size:1.3rem;letter-spacing:4px;color:var(--ac);}
+.tb-r{display:flex;align-items:center;gap:14px;}
+.tb-u{font-size:.78rem;color:var(--mu);font-family:"DM Mono",monospace;}
+.rb{font-size:.65rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 8px;border-radius:20px;}
+.rb.jefe{background:rgba(139,195,74,.15);color:var(--ac);border:1px solid var(--ac);}
+.rb.delegado{background:rgba(234,179,8,.12);color:var(--un);border:1px solid var(--un);}
+.bo{background:transparent;border:1px solid var(--bd);color:var(--mu);font-size:.75rem;padding:6px 13px;border-radius:8px;cursor:pointer;}
+.bo:hover{border-color:#ef4444;color:#ef4444;}
+.mg{display:grid;grid-template-columns:390px 1fr;gap:22px;padding:24px 28px;max-width:1700px;margin:0 auto;}
+.cd{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rl);padding:22px;box-shadow:0 4px 28px rgba(0,0,0,.5);}
+.ct{font-family:"Bebas Neue",sans-serif;font-size:1rem;letter-spacing:3px;color:var(--ac);text-transform:uppercase;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:8px;}
+.v4{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:10px;}
+.v3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px;}
+.vf{display:flex;flex-direction:column;}
+.vf label{font-size:.63rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:5px;padding:3px 6px;border-radius:5px;text-align:center;}
+.vf input{background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);padding:9px 6px;color:var(--tx);font-family:"DM Mono",monospace;font-size:.92rem;text-align:center;outline:none;transition:border-color .2s;}
+.vfe label{background:var(--fed);color:var(--fe);} .vto label{background:var(--tod);color:var(--to);}
+.vpa label{background:var(--pad);color:var(--pa);} .vmt label{background:var(--mtd);color:var(--mt);}
+.vng label{background:var(--ngd);color:var(--ng);} .vun label{background:var(--und);color:var(--un);}
+.vnu label{background:var(--nud);color:var(--nu);}
+.iu{margin-bottom:14px;}
+.il{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px;border:1.5px dashed var(--bg2);border-radius:var(--r);cursor:pointer;text-align:center;transition:border-color .2s;}
+.il:hover{border-color:var(--ac);background:rgba(139,195,74,.04);}
+#ii{display:none;}
+#pw{display:none;margin-top:10px;position:relative;}
+#pi{width:100%;max-height:140px;object-fit:cover;border-radius:var(--r);border:1px solid var(--bd);}
+.ir{position:absolute;top:6px;right:6px;background:rgba(239,68,68,.85);color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-size:.8rem;cursor:pointer;}
+.br{background:linear-gradient(135deg,var(--acd),#0d2008);color:var(--ac);border:1px solid var(--ac);width:100%;margin-top:6px;padding:13px;font-size:.88rem;letter-spacing:1px;border-radius:var(--r);cursor:pointer;font-family:"DM Sans",sans-serif;font-weight:700;}
+.br:hover{box-shadow:0 0 18px rgba(139,195,74,.22);}
+.tg{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:18px;}
+.tp{border-radius:var(--r);padding:10px 6px;text-align:center;border:1px solid var(--bd);}
+.tp .pn{font-size:.62rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:3px;}
+.tp .pc{font-family:"Bebas Neue",sans-serif;font-size:1.5rem;letter-spacing:1px;}
+.tfe{background:var(--fed);border-color:var(--fe);} .tfe .pn,.tfe .pc{color:var(--fe);}
+.tto{background:var(--tod);border-color:var(--to);} .tto .pn,.tto .pc{color:var(--to);}
+.tpa{background:var(--pad);border-color:var(--pa);} .tpa .pn,.tpa .pc{color:var(--pa);}
+.tmt{background:var(--mtd);border-color:var(--mt);} .tmt .pn,.tmt .pc{color:var(--mt);}
+.tng{background:var(--ngd);border-color:var(--ng);} .tng .pn,.tng .pc{color:var(--ng);}
+.tun{background:var(--und);border-color:var(--un);} .tun .pn,.tun .pc{color:var(--un);}
+.tnu{background:var(--nud);border-color:var(--nu);} .tnu .pn,.tnu .pc{color:var(--nu);}
+.cw{position:relative;height:220px;}
+.mh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;}
+.mt2{font-family:"Bebas Neue",sans-serif;font-size:1rem;letter-spacing:2px;color:var(--ac);text-transform:uppercase;}
+.mn{font-family:"DM Mono",monospace;font-size:.85rem;color:var(--mu);}
+.mn span{color:var(--ac);font-weight:700;font-size:1.1rem;}
+.pb{background:var(--sf2);border-radius:99px;height:14px;overflow:hidden;border:1px solid var(--bd);}
+.pf{height:100%;border-radius:99px;background:linear-gradient(90deg,#7cb342,#8bc34a);transition:width .6s;}
+.mp{display:flex;justify-content:space-between;margin-top:6px;font-size:.72rem;color:var(--mu);font-family:"DM Mono",monospace;}
+.mp .pv{color:var(--ac);font-weight:700;font-size:.9rem;}
+.pend{color:var(--un);}
+.rc{display:flex;flex-direction:column;gap:22px;}
+.tt{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:10px;}
+.tc{font-family:"DM Mono",monospace;font-size:.78rem;color:var(--mu);}
+.ln{display:none;align-items:center;gap:8px;background:rgba(234,179,8,.08);border:1px solid rgba(234,179,8,.25);border-radius:var(--r);padding:8px 14px;font-size:.78rem;color:var(--un);}
+.rbc{display:inline-block;background:var(--acd);color:var(--ac);border-radius:20px;padding:2px 9px;font-size:.7rem;font-weight:700;font-family:"DM Mono",monospace;border:1px solid var(--ac);}
+.be{background:var(--acd);color:var(--ac);border:1px solid var(--ac);border-radius:var(--r);padding:9px 16px;font-size:.82rem;cursor:pointer;font-family:"DM Sans",sans-serif;font-weight:600;}
+.tw{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:.78rem;}
+thead tr{background:var(--sf2);border-bottom:1px solid var(--bd);}
+thead th{padding:10px;text-align:center;font-size:.63rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--mu);white-space:nowrap;}
+thead th:first-child,thead th:nth-child(2){text-align:left;}
+tbody tr{border-bottom:1px solid var(--bd);transition:background .15s;}
+tbody tr:hover{background:var(--sf2);}
+tbody td{padding:9px 10px;font-family:"DM Mono",monospace;text-align:center;font-size:.78rem;}
+tbody td:first-child,tbody td:nth-child(2){text-align:left;font-family:"DM Sans",sans-serif;}
+.bim{background:var(--acd);border:1px solid var(--ac);color:var(--ac);border-radius:6px;padding:3px 8px;font-size:.68rem;cursor:pointer;}
+.bed{background:var(--edd);border:1px solid var(--ed);color:var(--ed);border-radius:6px;padding:3px 7px;font-size:.68rem;cursor:pointer;margin-right:4px;}
+.bdl{background:var(--dld);border:1px solid var(--dl);color:var(--dl);border-radius:6px;padding:3px 7px;font-size:.68rem;cursor:pointer;}
+.em{text-align:center;padding:40px;color:var(--mu);font-size:.84rem;}
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:500;align-items:center;justify-content:center;}
+.mo.op{display:flex;}
+.mb{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rl);padding:28px;max-width:92vw;max-height:92vh;overflow-y:auto;position:relative;min-width:300px;}
+.mb img{max-width:80vw;max-height:75vh;object-fit:contain;border-radius:var(--r);display:block;}
+.mc{position:absolute;top:10px;right:12px;background:var(--dld);border:1px solid var(--dl);color:var(--dl);border-radius:6px;padding:4px 10px;font-size:.8rem;cursor:pointer;}
+.mt3{font-family:"Bebas Neue",sans-serif;font-size:1.1rem;letter-spacing:3px;color:var(--ac);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--bd);}
+.e4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px;}
+.e3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px;}
+.ef{display:flex;flex-direction:column;gap:5px;}
+.ef label{font-size:.65rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;text-align:center;padding:3px 6px;border-radius:5px;}
+.ef input,.ef select{background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);padding:9px 8px;color:var(--tx);font-family:"DM Mono",monospace;font-size:.9rem;text-align:center;outline:none;width:100%;}
+.ef input:focus,.ef select:focus{border-color:var(--ac);}
+.ef select option{background:var(--sf2);}
+.bs{background:linear-gradient(135deg,var(--acd),#0d2008);color:var(--ac);border:1px solid var(--ac);width:100%;padding:12px;border-radius:var(--r);font-family:"DM Sans",sans-serif;font-weight:700;font-size:.9rem;cursor:pointer;letter-spacing:1px;}
+.toast{position:fixed;bottom:28px;right:28px;background:var(--sf);border:1px solid var(--bd);border-left:4px solid var(--ac);border-radius:var(--r);padding:14px 20px;font-size:.84rem;max-width:420px;z-index:600;display:none;}
+.toast.err{border-left-color:#ef4444;} .toast.ok{border-left-color:#22c55e;} .toast.wn{border-left-color:#eab308;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+@media(max-width:1000px){.mg{grid-template-columns:1fr;padding:14px;}.tb{padding:12px 16px;}.v4,.e4{grid-template-columns:repeat(2,1fr);}}
+</style>
+</head>
+<body>
+
+<div id="ls">
+  <div class="lc">
+    <div class="ll">SISTEMA DE CONTEO</div>
+    <div class="ly">YAPACANI</div>
+    <div class="ls">Elecciones Municipales</div>
+    <div class="fi"><label>Usuario</label><input type="text" id="iu" placeholder="usuario" autocomplete="off"/></div>
+    <div class="fi"><label>Contrasena</label><input type="password" id="ip" placeholder=""/></div>
+    <button class="bp" id="btnlogin">INGRESAR AL SISTEMA</button>
+    <div id="le"></div>
+  </div>
+</div>
+
+<div id="app">
+  <div class="tb">
+    <div class="tb-b">COMPUTO YAPACANI</div>
+    <div class="tb-r">
+      <span class="rb" id="rbadge"></span>
+      <div class="tb-u" id="tuser"></div>
+      <button class="bo" id="btnout">Cerrar sesion</button>
+    </div>
+  </div>
+  <div class="mg">
+    <div>
+      <div class="cd" style="margin-bottom:22px;">
+        <div class="ct">Registro de Acta</div>
+        <div class="fi"><label>Recinto</label>
+          <select id="irec"><option value="">Seleccionar recinto</option>
+<option value="U.E. Campo Vibora">U.E. Campo Vibora</option>
+<option value="Esc. U.E. Cascabel">Esc. U.E. Cascabel</option>
+<option value="Esc. Mariscal Sucre">Esc. Mariscal Sucre</option>
+<option value="U.E.Franz Tamayo">U.E.Franz Tamayo</option>
+<option value="Escuela Corte Hondo">Escuela Corte Hondo</option>
+<option value="Esc. U.E. Nucleo Central el Condor">Esc. U.E. Nucleo Central el Condor</option>
+<option value="Esc. El Pallar">Esc. El Pallar</option>
+<option value="U.E. Eduardo Avaroa El Palmar">U.E. Eduardo Avaroa El Palmar</option>
+<option value="Esc. U.E. Nucleo Central los Pozos">Esc. U.E. Nucleo Central los Pozos</option>
+<option value="U.E. Nuevo Horizonte">U.E. Nuevo Horizonte</option>
+<option value="U. E. Santa cruz de la Sierra Esc.">U. E. Santa cruz de la Sierra Esc.</option>
+<option value="U.E. Puerto Grether">U.E. Puerto Grether</option>
+<option value="U.E. Don Bosco">U.E. Don Bosco</option>
+<option value="U.E. San Martin">U.E. San Martin</option>
+<option value="Esc. German Busch">Esc. German Busch</option>
+<option value="Esc. Cesar Banzer Aliaga">Esc. Cesar Banzer Aliaga</option>
+<option value="Esc. Nuevo Simon Bollivar">Esc. Nuevo Simon Bollivar</option>
+<option value="Esc. Nacional Bolivia">Esc. Nacional Bolivia</option>
+<option value="U.E. Alianza Norte">U.E. Alianza Norte</option>
+<option value="U.E. Martin Cardenas">U.E. Martin Cardenas</option>
+<option value="U.E. Juana Azurduy">U.E. Juana Azurduy</option>
+<option value="U.E. 12 de Octubre">U.E. 12 de Octubre</option>
+<option value="U.E. 25 de Mayo">U.E. 25 de Mayo</option>
+<option value="U.E. Heroinas">U.E. Heroinas</option>
+<option value="U.E. El Carmen">U.E. El Carmen</option>
+          </select>
+        </div>
+        <div class="fi"><label>Numero de Mesa</label><input type="number" id="imesa" placeholder="101" min="1"/></div>
+        <div class="v4">
+          <div class="vf vfe"><label>FE</label><input type="number" id="ife" placeholder="0" min="0" max="999"/></div>
+          <div class="vf vto"><label>TODOS</label><input type="number" id="ito" placeholder="0" min="0" max="999"/></div>
+          <div class="vf vpa"><label>PATRIA</label><input type="number" id="ipa" placeholder="0" min="0" max="999"/></div>
+          <div class="vf vmt"><label>MTS</label><input type="number" id="imt" placeholder="0" min="0" max="999"/></div>
+        </div>
+        <div class="v3">
+          <div class="vf vng"><label>NGP</label><input type="number" id="ing" placeholder="0" min="0" max="999"/></div>
+          <div class="vf vun"><label>UN</label><input type="number" id="iun" placeholder="0" min="0" max="999"/></div>
+          <div class="vf vnu"><label>NULO/BL.</label><input type="number" id="inu" placeholder="0" min="0" max="999"/></div>
+        </div>
+        <div class="iu">
+          <label style="display:block;font-size:.72rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--mu);margin-bottom:7px;">Foto del Acta <span style="color:var(--bg2);font-size:.63rem;">(opcional)</span></label>
+          <label class="il" for="ii" id="ilbl"><span style="font-size:1.5rem;">&#128196;</span><span style="font-size:.7rem;color:var(--mu);">Clic para adjuntar imagen</span><span style="font-size:.63rem;color:var(--bg2);">JPG PNG max 5MB</span></label>
+          <input type="file" id="ii" accept="image/*"/>
+          <div id="pw"><img id="pi" src="" alt=""/><button class="ir" id="btnqimg">x</button></div>
+        </div>
+        <button class="br" id="btnreg">+ REGISTRAR ACTA</button>
+      </div>
+      <div class="cd">
+        <div class="ct">Totales por Partido</div>
+        <div class="tg">
+          <div class="tp tfe"><div class="pn">FE</div><div class="pc" id="tfe">0</div></div>
+          <div class="tp tto"><div class="pn">TODOS</div><div class="pc" id="tto">0</div></div>
+          <div class="tp tpa"><div class="pn">PATRIA</div><div class="pc" id="tpa">0</div></div>
+          <div class="tp tmt"><div class="pn">MTS</div><div class="pc" id="tmt">0</div></div>
+          <div class="tp tng"><div class="pn">NGP</div><div class="pc" id="tng">0</div></div>
+          <div class="tp tun"><div class="pn">UN</div><div class="pc" id="tun">0</div></div>
+          <div class="tp tnu"><div class="pn">NULO</div><div class="pc" id="tnu">0</div></div>
+        </div>
+        <div class="cw"><canvas id="ch"></canvas></div>
+      </div>
+    </div>
+    <div class="rc">
+      <div class="cd">
+        <div class="mh"><div class="mt2">Progreso de Mesas</div><div class="mn">Registradas: <span id="mreg">0</span> / 154</div></div>
+        <div class="pb"><div class="pf" id="pf" style="width:0%"></div></div>
+        <div class="mp"><span class="pv" id="mpct">0.0%</span><span>completado</span><span class="pend">Pendientes: <strong id="mpend">154</strong></span></div>
+      </div>
+      <div class="cd">
+        <div class="ct">Mesas por Recinto</div>
+        <div class="tw"><table><thead><tr><th style="text-align:left;">Recinto</th><th style="color:var(--ac);">Mesas</th></tr></thead><tbody id="trec"><tr><td colspan="2" class="em">Sin datos.</td></tr></tbody></table></div>
+      </div>
+      <div class="cd">
+        <div class="ct">Actas Registradas</div>
+        <div class="tt">
+          <div class="tc" id="tcnt">0 registros</div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <div class="ln" id="lnote">Solo lectura</div>
+            <button class="be" id="btnexp">Exportar Excel</button>
+          </div>
+        </div>
+        <div class="tw"><table>
+          <thead><tr>
+            <th>Recinto</th><th>Mesa</th>
+            <th style="color:var(--fe);">FE</th><th style="color:var(--to);">TODOS</th>
+            <th style="color:var(--pa);">PATRIA</th><th style="color:var(--mt);">MTS</th>
+            <th style="color:var(--ng);">NGP</th><th style="color:var(--un);">UN</th>
+            <th style="color:var(--nu);">NULO</th><th>TOTAL</th><th>ACTA</th>
+            <th style="color:var(--ed);" id="thacc" style="display:none;">ACCIONES</th>
+          </tr></thead>
+          <tbody id="tmain"><tr><td colspan="12" class="em">No hay registros.</td></tr></tbody>
+        </table></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="mo" id="mimg"><div class="mb"><button class="mc" id="btnmimg">x Cerrar</button><img id="mimgsrc" src="" alt=""/></div></div>
+
+<div class="mo" id="medit">
+  <div class="mb" style="width:520px;">
+    <button class="mc" id="btnmedit">x</button>
+    <div class="mt3">EDITAR ACTA</div>
+    <div class="fi" style="margin-bottom:14px;"><label>Recinto</label>
+      <select id="erec" style="width:100%;background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);padding:11px 14px;color:var(--tx);font-family:DM Mono,monospace;font-size:.88rem;outline:none;">
+        <option value="">Seleccionar</option>
+<option value="U.E. Campo Vibora">U.E. Campo Vibora</option>
+<option value="Esc. U.E. Cascabel">Esc. U.E. Cascabel</option>
+<option value="Esc. Mariscal Sucre">Esc. Mariscal Sucre</option>
+<option value="U.E.Franz Tamayo">U.E.Franz Tamayo</option>
+<option value="Escuela Corte Hondo">Escuela Corte Hondo</option>
+<option value="Esc. U.E. Nucleo Central el Condor">Esc. U.E. Nucleo Central el Condor</option>
+<option value="Esc. El Pallar">Esc. El Pallar</option>
+<option value="U.E. Eduardo Avaroa El Palmar">U.E. Eduardo Avaroa El Palmar</option>
+<option value="Esc. U.E. Nucleo Central los Pozos">Esc. U.E. Nucleo Central los Pozos</option>
+<option value="U.E. Nuevo Horizonte">U.E. Nuevo Horizonte</option>
+<option value="U. E. Santa cruz de la Sierra Esc.">U. E. Santa cruz de la Sierra Esc.</option>
+<option value="U.E. Puerto Grether">U.E. Puerto Grether</option>
+<option value="U.E. Don Bosco">U.E. Don Bosco</option>
+<option value="U.E. San Martin">U.E. San Martin</option>
+<option value="Esc. German Busch">Esc. German Busch</option>
+<option value="Esc. Cesar Banzer Aliaga">Esc. Cesar Banzer Aliaga</option>
+<option value="Esc. Nuevo Simon Bollivar">Esc. Nuevo Simon Bollivar</option>
+<option value="Esc. Nacional Bolivia">Esc. Nacional Bolivia</option>
+<option value="U.E. Alianza Norte">U.E. Alianza Norte</option>
+<option value="U.E. Martin Cardenas">U.E. Martin Cardenas</option>
+<option value="U.E. Juana Azurduy">U.E. Juana Azurduy</option>
+<option value="U.E. 12 de Octubre">U.E. 12 de Octubre</option>
+<option value="U.E. 25 de Mayo">U.E. 25 de Mayo</option>
+<option value="U.E. Heroinas">U.E. Heroinas</option>
+<option value="U.E. El Carmen">U.E. El Carmen</option>
+      </select></div>
+    <div class="fi" style="margin-bottom:14px;"><label>Numero de Mesa</label><input type="number" id="emesa" min="1" style="width:100%;background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);padding:11px 14px;color:var(--tx);font-family:DM Mono,monospace;font-size:.88rem;outline:none;"/></div>
+    <div class="e4">
+      <div class="ef"><label style="background:var(--fed);color:var(--fe);">FE</label><input type="number" id="efe" min="0" max="999"/></div>
+      <div class="ef"><label style="background:var(--tod);color:var(--to);">TODOS</label><input type="number" id="eto" min="0" max="999"/></div>
+      <div class="ef"><label style="background:var(--pad);color:var(--pa);">PATRIA</label><input type="number" id="epa" min="0" max="999"/></div>
+      <div class="ef"><label style="background:var(--mtd);color:var(--mt);">MTS</label><input type="number" id="emt" min="0" max="999"/></div>
+    </div>
+    <div class="e3">
+      <div class="ef"><label style="background:var(--ngd);color:var(--ng);">NGP</label><input type="number" id="eng" min="0" max="999"/></div>
+      <div class="ef"><label style="background:var(--und);color:var(--un);">UN</label><input type="number" id="eun" min="0" max="999"/></div>
+      <div class="ef"><label style="background:var(--nud);color:var(--nu);">NULO</label><input type="number" id="enu" min="0" max="999"/></div>
+    </div>
+    <input type="hidden" id="eidx"/>
+    <button class="bs" id="btnsave">GUARDAR CAMBIOS</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+var TM=154,SK="yapacani_v9",imgA=null,CH=null,TMR=null,SA=null;
+var KS=["fe","to","pa","mt","ng","un","nu"];
+var KF=["ife","ito","ipa","imt","ing","iun","inu"];
+var KE=["efe","eto","epa","emt","eng","eun","enu"];
+var KD=["fe","todos","patria","mts","ngp","un","nulo"];
+var KN={fe:"FE",todos:"TODOS",patria:"PATRIA",mts:"MTS",ngp:"NGP",un:"UN",nulo:"NULO/BL."};
+var US=[{u:"jefe1",p:"12345",n:"Jefe Principal",r:"jefe"},{u:"delegado",p:"123",n:"Delegado de Mesa",r:"delegado"}];
+
+function g(id){return document.getElementById(id);}
+function ld(){try{return JSON.parse(localStorage.getItem(SK))||[];}catch(e){return[];}}
+function sv(d){localStorage.setItem(SK,JSON.stringify(d));}
+
+function showToast(m,t){
+  var el=g("toast");el.textContent=m;el.className="toast "+(t||"");
+  el.style.display="block";clearTimeout(TMR);
+  TMR=setTimeout(function(){el.style.display="none";},4500);
+}
+
+function login(){
+  var u=g("iu").value.trim(),p=g("ip").value.trim(),f=null;
+  for(var i=0;i<US.length;i++){if(US[i].u===u&&US[i].p===p){f=US[i];break;}}
+  if(!f){g("le").textContent="Credenciales incorrectas.";return;}
+  SA=f;g("le").textContent="";
+  g("ls").style.display="none";g("app").style.display="block";
+  g("tuser").textContent=f.n;
+  var b=g("rbadge");b.textContent=f.r==="jefe"?"Administrador":"Delegado";b.className="rb "+f.r;
+  g("btnexp").style.display=f.r==="jefe"?"inline-block":"none";
+  g("lnote").style.display=f.r==="jefe"?"none":"flex";
+  g("thacc").style.display=f.r==="jefe"?"table-cell":"none";
+  start();
+}
+
+function logout(){
+  SA=null;g("ls").style.display="flex";g("app").style.display="none";
+  g("iu").value="";g("ip").value="";
+}
+
+function clearImg(){
+  imgA=null;g("ii").value="";g("pi").src="";
+  g("pw").style.display="none";g("ilbl").style.display="flex";
+}
+
+function initChart(){
+  var ctx=g("ch").getContext("2d");
+  CH=new Chart(ctx,{type:"bar",
+    data:{labels:["FE","TODOS","PATRIA","MTS","NGP","UN","NULO"],
+      datasets:[{label:"Votos",data:[0,0,0,0,0,0,0],
+        backgroundColor:["rgba(34,197,94,.75)","rgba(167,139,250,.75)","rgba(239,68,68,.75)","rgba(249,115,22,.75)","rgba(56,189,248,.75)","rgba(234,179,8,.75)","rgba(148,163,184,.75)"],
+        borderColor:["rgb(34,197,94)","rgb(167,139,250)","rgb(239,68,68)","rgb(249,115,22)","rgb(56,189,248)","rgb(234,179,8)","rgb(148,163,184)"],
+        borderWidth:2,borderRadius:5}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{x:{grid:{color:"rgba(255,255,255,.04)"},ticks:{color:"#9dbf82"}},
+              y:{grid:{color:"rgba(255,255,255,.04)"},ticks:{color:"#9dbf82"},beginAtZero:true}}}});
+}
+
+function updChart(d){
+  var v=KD.map(function(k){return d.reduce(function(s,r){return s+(r[k]||0);},0);});
+  CH.data.datasets[0].data=v;CH.update();
+  var ids=["tfe","tto","tpa","tmt","tng","tun","tnu"];
+  ids.forEach(function(id,i){g(id).textContent=v[i];});
+}
+
+function updProg(d){
+  var n=d.length,p=Math.min(n/TM*100,100);
+  g("mreg").textContent=n;g("mpct").textContent=p.toFixed(1)+"%";
+  g("mpend").textContent=Math.max(TM-n,0);
+  g("pf").style.width=p.toFixed(2)+"%";
+}
+
+function updRec(d){
+  var tb=g("trec"),c={};
+  d.forEach(function(r){c[r.recinto]=(c[r.recinto]||0)+1;});
+  var ks=Object.keys(c).sort();
+  if(!ks.length){tb.innerHTML="<tr><td colspan=2 class=em>Sin datos.</td></tr>";return;}
+  tb.innerHTML=ks.map(function(k){
+    return "<tr><td style=text-align:left;padding:8px10px;font-size:.75rem>"+k+"</td>"
+    +"<td style=text-align:center;padding:8px10px><span class=rbc>"+c[k]+" mesa"+(c[k]!==1?"s":"")+"</span></td></tr>";
+  }).join("");
+}
+
+function renderTable(d){
+  var tb=g("tmain"),j=SA&&SA.r==="jefe";
+  g("tcnt").textContent=d.length+" registro"+(d.length!==1?"s":"");
+  if(!d.length){tb.innerHTML="<tr><td colspan=12 class=em>No hay registros.</td></tr>";return;}
+  tb.innerHTML=d.map(function(r,i){
+    var tot=KD.reduce(function(s,k){return s+(r[k]||0);},0);
+    var ai=r.img?"<button class=bim data-i="+i+">Ver foto</button>":"<span style=color:var(--bg2)>-</span>";
+    var ac=j?"<td><button class=bed data-i="+i+">Editar</button><button class=bdl data-i="+i+">Borrar</button></td>":"";
+    return "<tr>"
+      +"<td title="+r.recinto+">"+r.recinto+"</td><td>"+r.mesa+"</td>"
+      +"<td style=color:var(--fe);font-weight:600>"+(r.fe||0)+"</td>"
+      +"<td style=color:var(--to);font-weight:600>"+(r.todos||0)+"</td>"
+      +"<td style=color:var(--pa);font-weight:600>"+(r.patria||0)+"</td>"
+      +"<td style=color:var(--mt);font-weight:600>"+(r.mts||0)+"</td>"
+      +"<td style=color:var(--ng);font-weight:600>"+(r.ngp||0)+"</td>"
+      +"<td style=color:var(--un);font-weight:600>"+(r.un||0)+"</td>"
+      +"<td style=color:var(--nu);font-weight:600>"+(r.nulo||0)+"</td>"
+      +"<td style=color:var(--ac);font-weight:700>"+tot+"</td>"
+      +"<td>"+ai+"</td>"+ac+"</tr>";
+  }).join("");
+}
+
+function refresh(){var d=ld();renderTable(d);updChart(d);updProg(d);updRec(d);}
+
+function registrar(){
+  var rec=g("irec").value,mesa=parseInt(g("imesa").value);
+  if(!rec){showToast("Seleccione un recinto.","err");return;}
+  if(!mesa||mesa<1){showToast("Ingrese numero de mesa valido.","err");return;}
+  var v={},err=null,nm={fe:"FE",todos:"TODOS",patria:"PATRIA",mts:"MTS",ngp:"NGP",un:"UN",nulo:"NULO/BL."};
+  var ids={fe:"ife",todos:"ito",patria:"ipa",mts:"imt",ngp:"ing",un:"iun",nulo:"inu"};
+  var ks=["fe","todos","patria","mts","ngp","un","nulo"];
+  for(var i=0;i<ks.length;i++){
+    var k=ks[i],n=parseInt(g(ids[k]).value)||0;
+    if(n<0){err="Votos no pueden ser negativos.";break;}
+    if(n>999){err="Maximo 999 votos en "+nm[k]+".";break;}
+    v[k]=n;
+  }
+  if(err){showToast(err,"err");return;}
+  var d=ld();
+  for(var j=0;j<d.length;j++){
+    if(d[j].recinto===rec&&d[j].mesa===mesa){showToast("Mesa "+mesa+" en ese recinto ya registrada.","err");return;}
+  }
+  var reg={recinto:rec,mesa:mesa,img:imgA||null};
+  ks.forEach(function(k){reg[k]=v[k];});
+  d.push(reg);sv(d);refresh();
+  ["imesa","ife","ito","ipa","imt","ing","iun","inu"].forEach(function(id){g(id).value="";});
+  clearImg();g("imesa").focus();
+  showToast("Mesa "+mesa+" registrada correctamente.","ok");
+}
+
+function openEdit(i){
+  var d=ld(),r=d[i];
+  g("eidx").value=i;g("erec").value=r.recinto;g("emesa").value=r.mesa;
+  var mp={fe:"efe",todos:"eto",patria:"epa",mts:"emt",ngp:"eng",un:"eun",nulo:"enu"};
+  ["fe","todos","patria","mts","ngp","un","nulo"].forEach(function(k){g(mp[k]).value=r[k]||0;});
+  g("medit").classList.add("op");
+}
+
+function saveEdit(){
+  var idx=parseInt(g("eidx").value),rec=g("erec").value,mesa=parseInt(g("emesa").value);
+  if(!rec){showToast("Seleccione un recinto.","err");return;}
+  if(!mesa||mesa<1){showToast("Mesa invalida.","err");return;}
+  var v={},err=null;
+  var mp={fe:"efe",todos:"eto",patria:"epa",mts:"emt",ngp:"eng",un:"eun",nulo:"enu"};
+  var ks=["fe","todos","patria","mts","ngp","un","nulo"];
+  for(var x=0;x<ks.length;x++){
+    var k=ks[x],n=parseInt(g(mp[k]).value)||0;
+    if(n>999){err="Maximo 999 votos.";break;}
+    v[k]=n;
+  }
+  if(err){showToast(err,"err");return;}
+  var d=ld();
+  for(var j=0;j<d.length;j++){
+    if(j!==idx&&d[j].recinto===rec&&d[j].mesa===mesa){showToast("Mesa duplicada.","err");return;}
+  }
+  var img=d[idx].img||null;
+  d[idx]=Object.assign({recinto:rec,mesa:mesa,img:img},v);
+  sv(d);refresh();g("medit").classList.remove("op");
+  showToast("Acta editada correctamente.","ok");
+}
+
+function delRow(i){
+  var d=ld(),m=d[i].mesa;
+  if(!confirm("Eliminar Mesa "+m+"? No se puede deshacer."))return;
+  d.splice(i,1);sv(d);refresh();
+  showToast("Mesa "+m+" eliminada.","wn");
+}
+
+function exportar(){
+  if(!SA||SA.r!=="jefe"){showToast("Sin permiso.","err");return;}
+  var d=ld();if(!d.length){showToast("No hay datos.","err");return;}
+  var t=function(k){return d.reduce(function(s,r){return s+(r[k]||0);},0);};
+  var ks=["fe","todos","patria","mts","ngp","un","nulo"];
+  var rows=d.map(function(r){
+    var tot=ks.reduce(function(s,k){return s+(r[k]||0);},0);
+    return {Recinto:r.recinto,Mesa:r.mesa,FE:r.fe||0,TODOS:r.todos||0,PATRIA:r.patria||0,
+            MTS:r.mts||0,NGP:r.ngp||0,UN:r.un||0,NULO:r.nulo||0,Total:tot,Acta:r.img?"Si":"No"};
+  });
+  rows.push({});
+  rows.push({Recinto:"TOTAL",FE:t("fe"),TODOS:t("todos"),PATRIA:t("patria"),
+    MTS:t("mts"),NGP:t("ngp"),UN:t("un"),NULO:t("nulo"),
+    Total:ks.reduce(function(s,k){return s+t(k);},0)});
+  rows.push({Recinto:"Mesas: "+d.length+" / "+TM+" ("+(d.length/TM*100).toFixed(1)+"%)"});
+  var ws=XLSX.utils.json_to_sheet(rows),wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,"Computo");
+  XLSX.writeFile(wb,"yapacani_"+new Date().toISOString().slice(0,10)+".xlsx");
+  showToast("Excel exportado.","ok");
+}
+
+function start(){if(!CH)initChart();refresh();}
+
+// Wire up all events after DOM is ready
+document.addEventListener("DOMContentLoaded",function(){
+  g("btnlogin").addEventListener("click",login);
+  g("btnout").addEventListener("click",logout);
+  g("ip").addEventListener("keydown",function(e){if(e.key==="Enter")login();});
+  g("btnreg").addEventListener("click",registrar);
+  g("btnexp").addEventListener("click",exportar);
+  g("btnqimg").addEventListener("click",clearImg);
+  g("btnsave").addEventListener("click",saveEdit);
+  g("btnmimg").addEventListener("click",function(){g("mimg").classList.remove("op");});
+  g("btnmedit").addEventListener("click",function(){g("medit").classList.remove("op");});
+  g("ii").addEventListener("change",function(){
+    var f=this.files[0];if(!f)return;
+    if(f.size>5*1024*1024){showToast("Imagen supera 5MB.","err");this.value="";return;}
+    var rd=new FileReader();
+    rd.onload=function(ev){imgA=ev.target.result;g("pi").src=imgA;g("pw").style.display="block";g("ilbl").style.display="none";};
+    rd.readAsDataURL(f);
+  });
+  // Table click delegation
+  g("tmain").addEventListener("click",function(e){
+    var bt=e.target;
+    if(bt.classList.contains("bim")){
+      var d=ld(),i=parseInt(bt.getAttribute("data-i"));
+      if(d[i]&&d[i].img){g("mimgsrc").src=d[i].img;g("mimg").classList.add("op");}
+    }
+    if(bt.classList.contains("bed")){openEdit(parseInt(bt.getAttribute("data-i")));}
+    if(bt.classList.contains("bdl")){delRow(parseInt(bt.getAttribute("data-i")));}
+  });
+});
+
+})();
+</script>
+</body>
+</html>
